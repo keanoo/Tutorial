@@ -1,0 +1,24 @@
+name: NightMTTut
+main: me.keano.nightmttut.NightMTTut
+version: 9.0
+author: Keano
+description: Tutorial plugin exclusief gemaakt voor de NightMT server.
+
+commands:
+  nightmttut:
+    description: Hoofdcommando voor de NightMT Tutorial plugin.
+    usage: /nightmttut <start|create|delete|reset|save|setloc|setdesc|list|reload|remove|stop>
+    permission: nightmttut.use
+
+permissions:
+  nightmttut.use:
+    description: Toegang tot /nightmttut start
+    default: true
+
+  nightmttut.admin:
+    description: Toegang tot beheerderscommando’s zoals create, delete, reset, save, setloc, setdesc, list, remove
+    default: op
+
+  nightmttut.reload:
+    description: Toestemming om configuratiebestanden opnieuw te laden.
+    default: op

@@ -1,0 +1,8 @@
+# -------------------------------------------
+# Plugin gemaakt door Keano – Exclusief voor de server NightMT
+# -------------------------------------------
+
+# ====== CRATE BELONING INSTELLING ======
+# De naam van de crate waarvoor je een sleutel krijgt na de tutorial
+reward-crate: "&2Avonturier"
+npc-name: "&9&lTutorial"

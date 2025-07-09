@@ -1,0 +1,31 @@
+# -------------------------------------------
+# Plugin exclusief gemaakt door Keano voor de server NightMT
+# -------------------------------------------
+# Alle onderstaande berichten zijn volledig aanpasbaar.
+# -------------------------------------------
+
+berichten:
+  welkom: "Welkom bij NightMT! Je staat op het punt om de server te ontdekken."
+  uitleg: "In deze tour laten we je stap voor stap zien wat NightMT te bieden heeft."
+  waarschuwing1: "LET OP: Deze tutorial kun je maar één keer uitvoeren."
+  waarschuwing2: "Verlaat de server niet tijdens de uitleg, anders kun je deze niet opnieuw doen!"
+  voltooid: "Je hebt de tutorial al voltooid."
+  start: "De tutorial start over enkele seconden..."
+  klaar: "Je hebt de NightMT tutorial voltooid!"
+  beloning: "Je hebt een sleutel ontvangen voor crate: %crate%"
+  geenToegang: "Je hebt hier geen permissie voor."
+  spelerNietGevonden: "Speler niet gevonden."
+  locatieOpgeslagen: "Locatie opgeslagen voor %naam%"
+  beschrijvingOpgeslagen: "Beschrijving opgeslagen voor %naam%"
+  tutorialVerwijderd: "Alle tutorial-locaties zijn verwijderd."
+  tutorialGereset: "Tutorial gereset voor speler %speler%"
+  tutorialAangemaakt: "Nieuwe tutorial aangemaakt."
+  configOpgeslagen: "Configuratie opgeslagen."
+  alBezig: "Je bent al bezig met de tutorial."
+  vroegtijdigAfgebroken: "Je hebt de tutorial al vroegtijdig afgebroken. Vraag een stafflid om je te resetten."
+  geenStappen: "Geen tutorial-stappen gevonden."
+  herkansing: "Je hebt nog één herkansing."
+  tutorialAutomatischGestopt: "De tutorial is automatisch gestopt."
+  tutorialHandmatigGestopt: "De tutorial is handmatig gestopt."
+  terugNaarLocatie: "Je bent teruggezet naar je originele locatie."
+  tutorialHerstarten: "Klik opnieuw op de NPC om de tutorial te starten."
