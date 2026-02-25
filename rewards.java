@@ -10,10 +10,10 @@ public class rewards {
         FileConfiguration config = NightMTTut.getInstance().getConfig();
         FileConfiguration messages = NightMTTut.getMessagesConfig();
 
-        String crateKey = config.getString("reward-crate", "§2Avonturier");
+        String crateKey = config.getString("reward-crate", "Avonturier").replace("§", "").replace("&", "");
+        int amount = Math.max(1, config.getInt("reward-amount", 2));
 
-
-        String command = "crate givekey " + player.getName() + " " + crateKey + " 2";
+        String command = "crate givekey " + player.getName() + " " + crateKey + " " + amount;
         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
 
         String message = messages.getString("berichten.beloning", "Je hebt een sleutel ontvangen voor crate: %crate%");

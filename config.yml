@@ -4,5 +4,8 @@
 
 # ====== CRATE BELONING INSTELLING ======
 # De naam van de crate waarvoor je een sleutel krijgt na de tutorial
-reward-crate: "&2Avonturier"
+reward-crate: "Avonturier"
+reward-amount: 2
+
+# Naam van de NPC (custom name of playernaam) die de tutorial start
 npc-name: "&9&lTutorial"
