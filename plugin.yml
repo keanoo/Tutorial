@@ -1,6 +1,7 @@
 name: NightMTTut
 main: me.keano.nightmttut.NightMTTut
-version: 9.0
+version: 10.0
+api-version: '1.21'
 author: Keano
 description: Tutorial plugin exclusief gemaakt voor de NightMT server.
 

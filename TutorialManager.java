@@ -1,45 +1,48 @@
 package me.keano.nightmttut;
 
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 public class TutorialManager {
 
-    private static final Set<UUID> completed = new HashSet<>();
-    private static final Map<UUID, Location> originalLocations = new HashMap<>();
-    private static Player player;
-    private static Location location;
+    private TutorialManager() {
+        // Utility class
+    }
 
     public static boolean hasCompleted(UUID uuid) {
         FileConfiguration gedaan = NightMTTut.getTutorialGedaanConfig();
-        return gedaan.contains("done." + uuid.toString());
+        return gedaan.contains("done." + uuid);
     }
 
     public static void markCompleted(UUID uuid) {
         FileConfiguration gedaan = NightMTTut.getTutorialGedaanConfig();
-        gedaan.set("done." + uuid.toString(), true);
+        gedaan.set("done." + uuid, true);
         NightMTTut.getInstance().saveTutorialGedaanConfig();
     }
 
-    public static void resetTutorial(Player sender, String targetName) {
-        Player target = Bukkit.getPlayerExact(targetName);
-        FileConfiguration messages = NightMTTut.getMessagesConfig();
-        if (target == null) {
-            sender.sendMessage("§c" + messages.getString("berichten.spelerNietGevonden"));
-            return;
-        }
-        completed.remove(target.getUniqueId());
-        TutorialStartCommand.retryUsed.remove(target.getUniqueId());
-        sender.sendMessage("§a" + messages.getString("berichten.tutorialGereset").replace("%speler%", target.getName()));
+    public static void resetTutorialState(UUID uuid) {
+        TutorialStartCommand.retryUsed.remove(uuid);
+        TutorialStartCommand.oneTimeRetryAllowed.remove(uuid);
+        TutorialStartCommand.tutorialActive.remove(uuid);
+        TutorialStartCommand.currentFrozenLocation.remove(uuid);
+        TutorialStartCommand.origineleLocaties.remove(uuid);
     }
 
     public static void createTutorial(Player player) {
         FileConfiguration tutorial = NightMTTut.getTutorialConfig();
-        tutorial.set("tutorial", new LinkedHashMap<>());
+        tutorial.set("tutorial", null);
+        tutorial.createSection("tutorial");
         NightMTTut.saveTutorialConfig();
         player.sendMessage("§a" + NightMTTut.getMessagesConfig().getString("berichten.tutorialAangemaakt"));
     }
@@ -93,12 +96,12 @@ public class TutorialManager {
     }
 
     public static void listSteps(Player player) {
-        FileConfiguration tutorial = NightMTTut.getTutorialConfig();
-        if (!tutorial.contains("tutorial")) {
-            player.sendMessage("§c" + NightMTTut.getMessagesConfig().getString("berichten.tutorialVerwijderd"));
+        List<String> steps = getAllSteps();
+        if (steps.isEmpty()) {
+            player.sendMessage("§c" + NightMTTut.getMessagesConfig().getString("berichten.geenStappen"));
             return;
         }
-        Set<String> steps = tutorial.getConfigurationSection("tutorial").getKeys(false);
+
         player.sendMessage("§7[§9§lNight§7§lMT§7] §aStappen in de tutorial:");
         for (String step : steps) {
             player.sendMessage("§e- " + step);
@@ -108,16 +111,22 @@ public class TutorialManager {
     public static Location getLocation(String stepName) {
         FileConfiguration tutorial = NightMTTut.getTutorialConfig();
         String base = "tutorial." + stepName + ".location";
-        if (!tutorial.contains(base + ".world")) return null;
+        if (!tutorial.contains(base + ".world")) {
+            return null;
+        }
 
-        String world = tutorial.getString(base + ".world");
+        World world = Bukkit.getWorld(tutorial.getString(base + ".world", ""));
+        if (world == null) {
+            return null;
+        }
+
         double x = tutorial.getDouble(base + ".x");
         double y = tutorial.getDouble(base + ".y");
         double z = tutorial.getDouble(base + ".z");
         float yaw = (float) tutorial.getDouble(base + ".yaw");
         float pitch = (float) tutorial.getDouble(base + ".pitch");
 
-        return new Location(Bukkit.getWorld(world), x, y, z, yaw, pitch);
+        return new Location(world, x, y, z, yaw, pitch);
     }
 
     public static String getDescription(String stepName) {
@@ -127,8 +136,15 @@ public class TutorialManager {
 
     public static List<String> getAllSteps() {
         FileConfiguration tutorial = NightMTTut.getTutorialConfig();
-        if (!tutorial.contains("tutorial")) return Collections.emptyList();
-        return new ArrayList<>(tutorial.getConfigurationSection("tutorial").getKeys(false));
+        ConfigurationSection section = tutorial.getConfigurationSection("tutorial");
+        if (section == null) {
+            return Collections.emptyList();
+        }
+
+        Set<String> keys = section.getKeys(false);
+        List<String> orderedSteps = new ArrayList<>(keys);
+        orderedSteps.sort(String.CASE_INSENSITIVE_ORDER);
+        return orderedSteps;
     }
 
     public static void sendStepTitle(Player player, String stepName, String message) {
@@ -137,17 +153,20 @@ public class TutorialManager {
 
     public static void stopTutorial(UUID uuid) {
         Player player = Bukkit.getPlayer(uuid);
-        if (player == null) return;
-
         TutorialStartCommand.tutorialActive.remove(uuid);
+        TutorialStartCommand.currentFrozenLocation.remove(uuid);
         TutorialStartCommand.oneTimeRetryAllowed.add(uuid);
 
-        if (TutorialStartCommand.origineleLocaties.containsKey(uuid)) {
-            player.teleport(TutorialStartCommand.origineleLocaties.get(uuid));
-            TutorialStartCommand.origineleLocaties.remove(uuid);
+        if (player == null) {
+            return;
         }
 
-        player.setGameMode(org.bukkit.GameMode.SURVIVAL);
+        Location original = TutorialStartCommand.origineleLocaties.remove(uuid);
+        if (original != null) {
+            player.teleport(original);
+        }
+
+        player.setGameMode(GameMode.SURVIVAL);
         player.setWalkSpeed(0.2f);
         player.setFlySpeed(0.1f);
     }
